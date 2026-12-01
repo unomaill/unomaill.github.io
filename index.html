@@ -1,129 +1,908 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="bn">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>uno.pro.bd Mail</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSM Mail</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--side:#f5f6f7;--ink:#17191c;--mute:#6b7178;--line:#e5e7ea;--hover:#f0f2f3;--accent:#14564a;--on:#fff;--soft:#e2ece9}
+:root[data-theme=dark]{--bg:#121416;--side:#191c1f;--ink:#e7e9ea;--mute:#8e959c;--line:#2a2e33;--hover:#1f2327;--accent:#6fbfae;--on:#0c1a17;--soft:#1d302c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:14px/1.5 "IBM Plex Sans","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100dvh;overflow:hidden}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{background:var(--hover)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:500;justify-content:center}
+button.icon{border:0;background:none;padding:8px}
+button.icon:hover{background:var(--hover)}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:9px 11px}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.brand .ic{color:var(--accent);width:22px;height:22px}
+#login{max-width:340px;margin:18vh auto 0;display:grid;gap:12px;padding:24px}
+#login .brand{margin-bottom:8px;font-size:20px}
+#app{display:grid;grid-template-columns:224px 1fr;height:100%}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:14px}
+aside .brand{padding:0 8px}
+nav{display:flex;flex-direction:column;gap:2px;flex:1}
+nav button{border:0;background:none;gap:12px;padding:8px 10px;color:var(--mute)}
+nav button.on{background:var(--soft);color:var(--ink);font-weight:500}
+nav button.primary{background:var(--accent);color:var(--on);margin-bottom:12px;padding:10px}
+nav .count{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+aside footer{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+aside footer button{border:0;background:none;gap:12px;color:var(--mute);padding:8px 10px}
+section{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.search{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;background:var(--side);border:1px solid var(--line);border-radius:6px;padding:0 10px;color:var(--mute)}
+.search input{border:0;background:none;padding:8px 0;color:var(--ink);outline:0}
+.search:focus-within{border-color:var(--accent)}
+#refresh{margin-left:auto}
+.spin .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+main{flex:1;overflow:auto;padding-bottom:84px}
+.title{font-size:12px;color:var(--mute);padding:10px 18px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:200px 1fr auto 34px;gap:14px;align-items:center;padding:6px 10px 6px 18px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--mute)}
+.row:hover{background:var(--hover)}
+.row>span,.row .text{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.row .subj{color:var(--ink)}
+.row .snip{color:var(--mute);font-weight:400}
+.row time{font-size:12px;white-space:nowrap}
+.row.unread{color:var(--ink);font-weight:600;box-shadow:inset 3px 0 var(--accent)}
+.star{border:0;background:none;padding:7px;color:var(--mute)}
+.star.on{color:#b7791f}
+.star.on .ic{fill:currentColor}
+.avatar{display:none;font-style:normal}
+.empty{display:grid;justify-items:center;gap:10px;color:var(--mute);padding:72px 16px}
+.empty .ic{width:36px;height:36px;stroke-width:1.2}
+.view{max-width:860px;padding:0 20px 20px;display:grid;gap:16px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tools{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.tools [data-act=delete]{margin-left:auto}
+.view h2{font-size:20px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.meta{display:grid;grid-template-columns:40px 1fr;gap:12px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.meta b{display:block;color:var(--ink);font-size:14px;font-weight:500}
+.meta .avatar{display:grid}
+.avatar{width:40px;height:40px;border-radius:8px;background:var(--soft);color:var(--accent);place-items:center;font-weight:600;font-size:16px}
+iframe{width:100%;height:46vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+.replybar button{padding:9px 18px}
+dialog{width:min(620px,100vw);max-height:92dvh;margin:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005;overflow:auto}
+dialog::backdrop{background:#0007}
+dialog form{display:grid}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line);font-weight:600}
+dialog form>input,dialog form>textarea{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 16px;outline:0}
+dialog form>input:focus{border-bottom-color:var(--accent)}
+dialog form>textarea{resize:vertical}
+input[type=file]{font-size:13px;color:var(--mute)}
+dialog .bar{padding:12px 16px}
+#toast{position:fixed;bottom:20px;left:50%;translate:-50%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;width:max-content;max-width:90vw}
+#menu,#fab,#shade{display:none}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;inset:0 auto 0 0;width:260px;z-index:3;translate:-100%;visibility:hidden;transition:.2s}
+ .open aside{translate:0;visibility:visible}
+ .open #shade{display:block;position:fixed;inset:0;background:#0006;z-index:2}
+ #menu{display:inline-flex}
+ #fab{display:inline-flex;position:fixed;right:16px;bottom:18px;padding:13px 18px;border-radius:10px;box-shadow:0 6px 18px #0004}
+ .reading #fab{display:none}
+ .row{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"a who time" "a text star";gap:0 12px;padding:10px 8px 8px 14px}
+ .row .avatar{display:grid;grid-area:a;align-self:start;margin-top:3px}
+ .row .who{grid-area:who;color:var(--ink)}
+ .row time{grid-area:time;justify-self:end;padding-right:7px}
+ .row .text{grid-area:text;align-self:center}
+ .row .snip{display:block;overflow:hidden;text-overflow:ellipsis}
+ .row .subj{display:block;overflow:hidden;text-overflow:ellipsis}
+ .row .dash{display:none}
+ .row .star{grid-area:star;justify-self:end}
+ .view{padding:0 14px 20px}
+ .tools button span{display:none}
+}
+
+/* surfaces */
+:root{--bg:#fff;--side:#101a18;--canvas:#eef1f0;--ink:#14201d;--mute:#66736f;--line:#e6eae9;--hover:#f4f7f6;--accent:#166553;--soft:#e4efeb;--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=dark]{--bg:#141918;--side:#0b100f;--canvas:#0b100f;--ink:#e6ecea;--mute:#8b9894;--line:#252d2b;--hover:#1a2120;--accent:#74c7b1;--soft:#1b302a}
+#app{background:var(--canvas)}
+aside{background:var(--side);color:#e8efed;border:0;padding:18px 12px}
+aside .brand .ic{color:#74c7b1}
+section{margin:10px 10px 10px 0;background:var(--bg);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px #0000000f,0 8px 28px #0000000a;position:relative}
+header{padding:12px 16px}
+.search{border-radius:10px;border-color:transparent;background:var(--canvas);transition:box-shadow .2s,background .2s}
+.search:focus-within{background:var(--bg);box-shadow:0 0 0 3px var(--soft)}
+nav{position:relative}
+nav button,aside footer button{color:#9db0ab;position:relative;z-index:1;border-radius:9px;transition:color .2s,background .2s,transform .12s}
+nav button:hover,aside footer button:hover{background:#ffffff0d;color:#fff}
+nav button.on{background:none;color:#fff}
+nav button.primary{background:#e9f4f0;color:#0f3d32;border:0;font-weight:600}
+nav button.primary:hover{background:#fff;color:#0f3d32}
+#pill{position:absolute;left:0;right:0;top:0;background:#ffffff17;border-radius:9px;transition:transform .35s var(--ease)}
+aside footer{border-color:#ffffff1a}
+/* press */
+button{position:relative;overflow:hidden;transition:background .18s,transform .12s var(--ease),box-shadow .2s}
+button:active{transform:scale(.95)}
+.wave{position:absolute;border-radius:50%;background:currentColor;opacity:.18;pointer-events:none;animation:wave .5s ease-out forwards}
+@keyframes wave{from{transform:scale(0)}to{transform:scale(1);opacity:0}}
+/* list */
+.title{border:0;padding:16px 20px 6px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;font-size:11px}
+.row{grid-template-columns:34px 170px minmax(0,1fr) auto 34px;padding:9px 12px 9px 18px;transition:background .18s,box-shadow .18s}
+.row .avatar{display:grid;width:34px;height:34px;font-size:13px;border-radius:10px}
+.avatar{font-style:normal;background:hsl(var(--h,165) 38% 90%);color:hsl(var(--h,165) 45% 28%)}
+[data-theme=dark] .avatar{background:hsl(var(--h,165) 28% 19%);color:hsl(var(--h,165) 50% 74%)}
+.star .ic{transition:transform .25s var(--ease)}
+.star.on .ic{animation:pop .35s var(--ease)}
+@keyframes pop{50%{transform:scale(1.4)}}
+/* entrances */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.enter .row,.enter .title,.enter .empty{animation:rise .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*35ms)}
+.enter .view>*{animation:rise .4s var(--ease) backwards}
+.enter .view>:nth-child(2){animation-delay:40ms}.enter .view>:nth-child(3){animation-delay:80ms}.enter .view>:nth-child(n+4){animation-delay:120ms}
+.row.fresh{animation:fresh 2s ease}
+@keyframes fresh{from{background:var(--soft);transform:translateX(-12px)}15%{transform:none}60%{background:var(--soft)}}
+#app:not([hidden]){animation:fade .45s ease}
+#login{animation:rise .5s var(--ease)}
+@keyframes fade{from{opacity:0}}
+#login input,#login button{padding:12px;border-radius:10px}
+/* skeleton */
+.skel{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.skel i,.skel b{background:linear-gradient(100deg,var(--hover) 30%,var(--line) 50%,var(--hover) 70%) 0/300% 100%;animation:shine 1.2s linear infinite;border-radius:6px}
+.skel i{height:34px}.skel b{height:12px;margin-top:11px;width:70%}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+/* preloader */
+#loader{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:18px;transition:opacity .4s,visibility .4s}
+#loader.done{opacity:0;visibility:hidden}
+#loader svg{width:64px;height:64px;fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#loader path{stroke-dasharray:1;animation:draw 1.4s var(--ease) infinite}
+#loader path+path{animation-delay:.2s}
+@keyframes draw{from{stroke-dashoffset:1}55%,80%{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+#loader span{width:110px;height:2px;background:var(--line);overflow:hidden}
+#loader span::after{content:"";display:block;width:40%;height:100%;background:var(--accent);animation:slide 1s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+/* dialog, toast */
+dialog{border-radius:16px}
+dialog[open]{animation:sheet .32s var(--ease)}
+dialog[open]::backdrop{animation:fade .3s}
+dialog.closing{animation:sheet .18s ease-in reverse forwards}
+@keyframes sheet{from{opacity:0;transform:translateY(40px) scale(.97)}}
+#toast{border-radius:10px;box-shadow:0 8px 24px #0004;animation:rise .3s var(--ease)}
+@media(max-width:760px){
+ section{margin:0;border-radius:0}
+ aside{transition:translate .38s var(--ease),visibility .38s;box-shadow:12px 0 40px #0005}
+ #shade{display:block!important;position:fixed;inset:0;background:#0007;z-index:2;opacity:0;visibility:hidden;transition:.3s}
+ .open #shade{opacity:1;visibility:visible}
+ .row{grid-template-columns:42px minmax(0,1fr) auto;padding:11px 8px 10px 14px}
+ .row .avatar{width:42px;height:42px;font-size:16px;border-radius:13px}
+ #fab{border-radius:16px;animation:rise .5s .2s var(--ease) backwards}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0}
+}
+
+:root{--soft:color-mix(in srgb,var(--accent) 13%,var(--bg));--glass:#ffffff8c;--edge:#ffffffd9}
+:root[data-theme=dark]{--soft:color-mix(in srgb,var(--accent) 18%,var(--bg));--glass:#1a21208c;--edge:#ffffff14;color-scheme:dark}
+:root[data-accent=blue]{--accent:#2456b8}:root[data-accent=violet]{--accent:#6141ad}:root[data-accent=rose]{--accent:#a8345a}
+:root[data-theme=dark][data-accent=blue]{--accent:#8fb2f5}:root[data-theme=dark][data-accent=violet]{--accent:#b9a2f2}:root[data-theme=dark][data-accent=rose]{--accent:#f09ab5}
+:root[data-density=compact] .row{padding-top:4px;padding-bottom:4px}
+/* glass sidebar */
+#app{background:radial-gradient(420px 380px at 0 8%,color-mix(in srgb,var(--accent) 30%,transparent),transparent),radial-gradient(380px 420px at 8% 100%,color-mix(in srgb,#4f8fd0 26%,transparent),transparent),var(--canvas)}
+aside{background:var(--glass);color:var(--ink);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border-right:1px solid var(--edge)}
+aside .brand .ic{color:var(--accent)}
+nav button,aside footer button{color:var(--mute)}
+nav button:hover,aside footer button:hover{background:var(--glass);color:var(--ink)}
+nav button.on{color:var(--accent)}
+nav button.primary,nav button.primary:hover{background:var(--accent);color:var(--on);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 32%,transparent)}
+#pill{background:var(--edge);box-shadow:0 2px 10px #0000000f}
+aside footer{border-color:var(--line)}
+@media(max-width:760px){
+ aside{margin:10px;inset:0 auto 0 0;border-radius:22px;border:1px solid var(--edge);translate:calc(-100% - 20px)}
+ #shade{background:#0004!important}
+ .open aside nav>button{animation:slidein .4s var(--ease) backwards}
+ .open aside nav>button:nth-of-type(2){animation-delay:40ms}.open aside nav>button:nth-of-type(3){animation-delay:80ms}.open aside nav>button:nth-of-type(4){animation-delay:120ms}.open aside nav>button:nth-of-type(5){animation-delay:160ms}.open aside nav>button:nth-of-type(6){animation-delay:200ms}
+ .open aside footer{animation:slidein .4s .24s var(--ease) backwards}
+}
+@keyframes slidein{from{opacity:0;transform:translateX(-18px)}}
+/* motion */
+nav>button{animation:slidein .4s var(--ease) backwards}
+header>*{animation:rise .4s var(--ease) backwards}
+.view.leaving{opacity:0;transform:translateX(40px);transition:.22s ease-in}
+.row:active{transform:scale(.985);transition:transform .1s}
+.ic{transition:transform .25s var(--ease)}
+button:hover>.ic{transform:scale(1.12)}
+dialog form>:not(.dhead):not(#sending){animation:rise .35s .08s var(--ease) backwards}
+#toast{border:0;margin:0;inset:auto auto 20px 50%}
+#toast.out{opacity:0;transform:translateY(12px);transition:.25s}
+button.busy::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+/* attachments */
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:var(--soft);cursor:pointer}
+.attach{padding:12px 16px 0;display:grid;gap:8px;justify-items:start}
+#files{display:grid;gap:6px;width:100%}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px;animation:rise .3s var(--ease)}
+.chip b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.chip small{color:var(--mute)}
+/* send progress */
+#form{position:relative}
+#sending{position:absolute;inset:0;z-index:2;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;animation:fade .25s}
+#sending .plane{width:54px;height:54px;color:var(--accent);animation:fly 1.2s ease-in-out infinite}
+@keyframes fly{50%{transform:translate(10px,-10px)}}
+#sending[data-state=done] .plane{animation:away .7s ease-in forwards}
+@keyframes away{to{transform:translate(160px,-160px) scale(.4);opacity:0}}
+.track{width:220px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+#sendBar{display:block;height:100%;background:var(--accent);transition:width .25s}
+#sending[data-state=wait] #sendBar{width:40%!important;animation:slide 1s ease-in-out infinite}
+/* settings */
+.set{padding:14px 16px 4px;display:grid;gap:12px;max-height:62dvh;overflow:auto}
+.set h4{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin-top:6px}
+.set label{display:grid;gap:5px;font-size:13px;color:var(--mute)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+.set input,.set textarea{border-radius:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition:none!important}}
+input[type=file]::file-selector-button{font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:8px;padding:7px 12px;margin-right:10px;cursor:pointer}
+</style>
 </head>
 <body>
-
-  <!-- Global premium loading overlay -->
-  <div id="global-spinner" class="spinner-overlay hidden">
-    <div class="spinner-ring"></div>
-  </div>
-
-  <!-- Screen 1: Google sign-in -->
-  <div id="login-screen" class="screen">
-    <div class="auth-card">
-      <div class="brand-mark">U</div>
-      <h1>uno<span class="accent">.pro.bd</span></h1>
-      <p>A free, permanent, professional email address — built for you.</p>
-      <button id="google-signin-btn" class="btn btn-primary btn-block">
-        <span class="g-icon">G</span> Continue with Google
-      </button>
-    </div>
-  </div>
-
-  <!-- Screen 2: one-time permanent username claim -->
-  <div id="username-screen" class="screen hidden">
-    <div class="auth-card">
-      <h1>Claim your address</h1>
-      <p>Choose carefully — this is permanent.</p>
-      <div class="field-group username-field">
-        <input id="username-input" class="field-input" type="text" placeholder=" " autocomplete="off" />
-        <label class="field-label">username</label>
-        <span class="domain-suffix">@uno.pro.bd</span>
-      </div>
-      <div id="username-status" class="status-text"></div>
-      <button id="claim-btn" class="btn btn-primary btn-block" disabled>Claim my email</button>
-    </div>
-  </div>
-
-  <!-- Screen 3: main app shell -->
-  <div id="app-screen" class="screen hidden">
-    <header class="topbar">
-      <button id="menu-btn" class="icon-btn" aria-label="Menu">
-        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <input id="search-input" type="text" placeholder="Search mail" autocomplete="off" />
-      </div>
-      <button id="avatar-btn" class="avatar-btn" aria-label="Account"></button>
+<div id="loader">
+  <svg viewBox="0 0 24 24"><path pathLength="1" d="M3 6h18v12H3z"/><path pathLength="1" d="M3 7l9 7 9-7"/></svg>
+  <span></span>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" hidden><symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 9a7.5 7.5 0 0 0-13.5-1M5 15a7.5 7.5 0 0 0 13.500 1"/><path d="M5 3.500V8h4.500M19 20.500V16h-4.500"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/></symbol><symbol id="i-compose" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2.500h4L15 13h5"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.500l2.500 5.500 6 .700-4.500 4 1.200 5.900-5.200-3-5.200 3L8 13.700l-4.500-4 6-.700z"/></symbol><symbol id="i-sent" viewBox="0 0 24 24"><path d="M21 3L3 10.500l7 3.500 3.500 7zM10 14L21 3"/></symbol><symbol id="i-draft" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M4 12h9a7 7 0 0 1 7 7"/></symbol><symbol id="i-all" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M13 7l-5 5 5 5M8 12h6a7 7 0 0 1 7 7"/></symbol><symbol id="i-forward" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12h-9a7 7 0 0 0-7 7"/></symbol><symbol id="i-unread" viewBox="0 0 24 24"><path d="M13 6H3v12h18v-7M3 7l9 7 4-3"/><circle cx="19" cy="6" r="2.500"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 0 1 0 10H9M9 5L5 9l4 4"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="M8 12l6-6a3 3 0 0 1 4.500 4.500l-8 8a5 5 0 0 1-7-7l8-8"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol></svg>
+<form id="login" hidden>
+  <div class="brand"><svg class="ic"><use href="#i-logo"/></svg>CSM Mail</div>
+  <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="primary">Sign in</button>
+</form>
+<div id="app" hidden>
+  <div id="shade"></div>
+  <aside>
+    <div class="brand"><svg class="ic"><use href="#i-logo"/></svg>CSM Mail</div>
+    <nav id="nav"></nav>
+    <footer>
+      <button id="gear"><svg class="ic"><use href="#i-settings"/></svg>Settings</button>
+      <button id="logout"><svg class="ic"><use href="#i-logout"/></svg>Sign out</button>
+    </footer>
+  </aside>
+  <section>
+    <header>
+      <button class="icon" id="menu" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="search" placeholder="Search mail"></label>
+      <button class="icon" id="refresh" aria-label="Check new mail"><svg class="ic"><use href="#i-sync"/></svg></button>
     </header>
-
-    <!-- Slide-out drawer: folders + account -->
-    <div id="drawer-overlay" class="drawer-overlay hidden"></div>
-    <nav id="drawer" class="drawer">
-      <div class="drawer-profile">
-        <div id="drawer-avatar" class="avatar-lg"></div>
-        <div>
-          <div id="drawer-name" class="drawer-name"></div>
-          <div id="drawer-alias" class="drawer-alias"></div>
-        </div>
-      </div>
-      <button class="drawer-item" data-nav="inbox">
-        <svg viewBox="0 0 24 24"><path d="M3 8l9 6 9-6M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
-        Inbox <span id="count-inbox" class="drawer-count"></span>
-      </button>
-      <button class="drawer-item" data-nav="sent">
-        <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
-        Sent
-      </button>
-      <button class="drawer-item" data-nav="archive">
-        <svg viewBox="0 0 24 24"><path d="M3 4h18v4H3V4zm1 5h16v11H4V9zm5 3h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
-        Archive
-      </button>
-      <button class="drawer-item" data-nav="trash">
-        <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
-        Trash
-      </button>
-      <div class="drawer-divider"></div>
-      <button class="drawer-item hidden" id="admin-drawer-btn" data-nav="admin">
-        <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
-        Admin
-      </button>
-      <div class="drawer-divider"></div>
-      <button class="drawer-item" data-action="settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
-        Settings
-      </button>
-      <button class="drawer-item drawer-signout" data-action="signout">
-        <svg viewBox="0 0 24 24"><path d="M16 17l5-5-5-5M21 12H9M12 3H5a1 1 0 00-1 1v16a1 1 0 001 1h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Sign out
-      </button>
-    </nav>
-
-    <!-- Routed content -->
-    <main id="content" class="content"></main>
-
-    <!-- Floating compose button -->
-    <button id="fab-compose" class="fab">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <span>Compose</span>
-    </button>
-  </div>
-
-  <!-- Settings panel -->
-  <div id="settings-modal" class="modal-overlay hidden">
-    <div class="modal">
-      <button class="modal-close" data-close-settings>&times;</button>
-      <h2>Sender name</h2>
-      <p class="hint">Shown to recipients, e.g. <em>MD. Nasir Uddin</em>.</p>
-      <div class="field-group">
-        <input id="sender-name-input" class="field-input" type="text" placeholder=" " maxlength="60" />
-        <label class="field-label">Full name</label>
-      </div>
-      <button id="save-sender-name-btn" class="btn btn-primary btn-block">Save</button>
-      <div id="sender-name-status" class="status-text"></div>
+    <main id="main"></main>
+  </section>
+  <button class="primary" id="fab"><svg class="ic"><use href="#i-compose"/></svg>Compose</button>
+</div>
+<dialog id="dlg">
+  <form id="form">
+    <div class="dhead">New message<button type="button" class="icon" id="close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <input name="sender" placeholder="প্রেরকের নাম">
+    <input name="from" list="users" placeholder="Username (hello → hello@uno.pro.bd)" required>
+    <datalist id="users"></datalist>
+    <input name="to" placeholder="To (কমা দিয়ে একাধিক)">
+    <input name="cc" placeholder="Cc">
+    <input name="bcc" placeholder="Bcc">
+    <input name="subject" placeholder="Subject">
+    <textarea name="body" rows="10" placeholder="Message"></textarea>
+    <div class="attach">
+      <label class="filebtn"><svg class="ic"><use href="#i-clip"/></svg>Attach files<input id="file" type="file" multiple hidden></label>
+      <div id="files"></div>
     </div>
-  </div>
+    <div class="bar">
+      <button class="primary" value="send">Send</button>
+      <button type="button" id="draft">Save draft</button>
+    </div>
+    <div id="sending" hidden>
+      <svg class="ic plane"><use href="#i-sent"/></svg>
+      <p id="sendText"></p>
+      <div class="track"><i id="sendBar"></i></div>
+      <button type="button" id="undo">Undo</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="setDlg">
+  <form id="setForm">
+    <div class="dhead">Settings<button type="button" class="icon" id="setClose" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="set">
+      <h4>Identity</h4>
+      <label>আপনার নাম<input name="sender"></label>
+      <label>Default username<input name="user" placeholder="hello"></label>
+      <label>অন্য username (কমা দিয়ে)<input name="users" placeholder="info, support"></label>
+      <label>Signature<textarea name="signature" rows="3"></textarea></label>
+      <h4>Appearance</h4>
+      <div class="two">
+        <label>Theme<select name="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label>Color<select name="accent"><option value="green">Green</option><option value="blue">Blue</option><option value="violet">Violet</option><option value="rose">Rose</option></select></label>
+      </div>
+      <label>List<select name="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+      <h4>Behaviour</h4>
+      <div class="two">
+        <label>Undo send<select name="undo"><option value="0">বন্ধ</option><option value="5">5 সেকেন্ড</option><option value="10">10 সেকেন্ড</option></select></label>
+        <label>নতুন মেইলে শব্দ<select name="sound"><option value="on">চালু</option><option value="off">বন্ধ</option></select></label>
+        <label>Auto save draft<select name="autosave"><option value="on">চালু</option><option value="off">বন্ধ</option></select></label>
+        <label>Delete এর আগে জিজ্ঞাসা<select name="confirmDelete"><option value="off">বন্ধ</option><option value="on">চালু</option></select></label>
+      </div>
+      <h4>Data ও account</h4>
+      <div class="bar">
+        <button type="button" id="export">Backup download</button>
+        <button type="button" id="emptyTrash">Empty trash</button>
+        <button type="button" id="reset">Reset password</button>
+      </div>
+    </div>
+    <div class="bar"><button class="primary">Save</button></div>
+  </form>
+</dialog>
+<div id="toast" popover="manual" hidden></div>
 
-  <script type="module" src="firebase-config.js"></script>
-  <script type="module" src="app.js"></script>
+<script>
+// show a message instead of an endless preloader if the app script fails
+setTimeout(() => {
+  const l = document.getElementById("loader");
+  if (!l.classList.contains("done")) l.insertAdjacentHTML("beforeend", "<p>লোড হচ্ছে না। ইন্টারনেট চেক করে reload দিন।</p>");
+}, 10000);
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+// ===== CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDqzhSGYWb0jdk1VOYprDpXo2O6Olt7_Wo",
+  authDomain: "unopro-ee54b.firebaseapp.com",
+  projectId: "unopro-ee54b",
+  storageBucket: "unopro-ee54b.firebasestorage.app",
+  messagingSenderId: "128913689504",
+  appId: "1:128913689504:web:201cf562195a2b508c32c5",
+};
+const API = "https://unoo.csm-mohasin.workers.dev";
+
+const MAILS = "mails", SETTINGS = "settings";
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = (s) => document.querySelector(s);
+const FOLDERS = { inbox: "Inbox", starred: "Starred", sent: "Sent", draft: "Drafts", trash: "Trash" };
+const icon = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+const who = (s) => String(s || "").split("<")[0].replace(/"/g, "").trim() || addr(s || "?");
+const short = (m) => {
+  const d = m.date?.toDate();
+  if (!d) return "";
+  const today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString("en-GB", today ? { hour: "numeric", minute: "2-digit", hour12: true } : { day: "numeric", month: "short" });
+};
+const snippet = (m) => {
+  if (m.text) return m.text.slice(0, 140);
+  const d = new DOMParser().parseFromString(m.html || "", "text/html");
+  d.querySelectorAll("style,script").forEach((x) => x.remove());
+  return d.body.textContent.replace(/\s+/g, " ").trim().slice(0, 140);
+};
+let mails = [], folder = "inbox", openId = null, replyId = "", draftId = null, unsub, unsubSet;
+let loaded = false, shown = "", fresh = new Set();
+let settings = { sender: "CSM Mohasin", user: "hello", users: "", signature: "", theme: "system", accent: "green", density: "comfortable", undo: "5", sound: "on", autosave: "on", confirmDelete: "off" };
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const list = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
+const when = (m) => m.date?.toDate().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) || "";
+const addr = (s) => (String(s).match(/<([^>]+)>/)?.[1] || String(s)).trim();
+const plain = (m) => m.text || new DOMParser().parseFromString(m.html || "", "text/html").body.textContent;
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const size = (n) => (n < 1e6 ? `${Math.ceil(n / 1e3)} KB` : `${(n / 1e6).toFixed(1)} MB`);
+
+function toast(t) {
+  const el = $("#toast");
+  el.textContent = t;
+  el.hidden = false;
+  // popover keeps the toast above open dialogs
+  try { el.hidePopover(); el.showPopover(); } catch {}
+  el.classList.remove("out");
+  clearTimeout(toast.t); clearTimeout(toast.h);
+  toast.t = setTimeout(() => {
+    el.classList.add("out");
+    toast.h = setTimeout(() => { try { el.hidePopover(); } catch {} el.hidden = true; }, 250);
+  }, 2000);
+}
+
+let audio;
+document.addEventListener("pointerdown", (e) => {
+  audio ||= window.AudioContext && new AudioContext();
+  const b = e.target.closest("button, .filebtn");
+  if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, w = document.createElement("i");
+  w.className = "wave";
+  w.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.append(w);
+  setTimeout(() => w.remove(), 500);
+});
+function chime() {
+  if (settings.sound === "off") return;
+  navigator.vibrate?.(80);
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = 880;
+  g.gain.setValueAtTime(0.12, audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.4);
+  o.connect(g).connect(audio.destination);
+  o.start(); o.stop(audio.currentTime + 0.4);
+}
+const patch = (id, data) => updateDoc(doc(db, MAILS, id), data).catch((e) => toast(e.message));
+
+/* ---------- appearance ---------- */
+const dark = matchMedia("(prefers-color-scheme:dark)");
+function look() {
+  const root = document.documentElement;
+  root.dataset.theme = settings.theme === "system" ? (dark.matches ? "dark" : "light") : settings.theme;
+  root.dataset.accent = settings.accent;
+  root.dataset.density = settings.density;
+  try { localStorage.setItem("look", JSON.stringify([settings.theme, settings.accent, settings.density])); } catch {}
+}
+try { [settings.theme, settings.accent, settings.density] = JSON.parse(localStorage.getItem("look")) || ["system", "green", "comfortable"]; } catch {}
+dark.addEventListener("change", look);
+look();
+
+/* ---------- router: #inbox, #sent, #inbox/<id>, #compose, #settings ---------- */
+const OVERLAYS = { "#compose": "dlg", "#settings": "set" };
+function go(hash, state = {}, replace = false) {
+  const n = (history.state?.n || 0) + (replace ? 0 : 1);
+  history[replace ? "replaceState" : "pushState"]({ ...state, n }, "", hash);
+  route();
+}
+function back() {
+  if (history.state?.n) history.back();
+  else go("#" + folder, {}, true);
+}
+function shut(d) {
+  if (!d.open || d.classList.contains("closing")) return;
+  d.classList.add("closing");
+  setTimeout(() => { d.classList.remove("closing"); d.close(); }, 180);
+}
+function route() {
+  const overlay = history.state?.o;
+  if (!OVERLAYS[location.hash]) {
+    const [f, id] = location.hash.slice(1).split("/");
+    folder = FOLDERS[f] ? f : "inbox";
+    openId = id ? decodeURIComponent(id) : null;
+  }
+  if (!auth.currentUser) return;
+  $("#app").classList.toggle("open", overlay === "menu");
+  for (const [name, el] of [["dlg", $("#dlg")], ["set", $("#setDlg")]]) {
+    if (overlay !== name) shut(el);
+    else if (!el.open) el.showModal();
+  }
+  if (shown !== folder + "|" + (openId || "list")) render();
+  else nav();
+}
+addEventListener("popstate", route);
+for (const [name, el] of [["dlg", $("#dlg")], ["set", $("#setDlg")]]) {
+  el.addEventListener("cancel", (e) => { e.preventDefault(); back(); });
+  el.addEventListener("close", () => {
+    if (history.state?.o === name) back();
+    if (name === "dlg") closed();
+  });
+}
+
+/* ---------- auth and live data ---------- */
+onAuthStateChanged(auth, (user) => {
+  $("#loader").classList.add("done");
+  loaded = false; shown = "";
+  $("#login").hidden = !!user; $("#app").hidden = !user;
+  unsub?.(); unsubSet?.(); mails = [];
+  if (!user) { $("#dlg").close(); $("#setDlg").close(); return; }
+  const start = location.hash && !OVERLAYS[location.hash] ? location.hash : "#inbox";
+  history.replaceState({ n: history.state?.o ? 0 : history.state?.n || 0 }, "", start);
+  route();
+  unsubSet = onSnapshot(doc(db, SETTINGS, "main"), (d) => {
+    Object.assign(settings, d.data());
+    look();
+    $("#users").innerHTML = [settings.user, ...list(settings.users)].map((u) => `<option value="${esc(u)}">`).join("");
+  }, (e) => toast(e.message));
+  unsub = onSnapshot(query(collection(db, MAILS), orderBy("date", "desc"), limit(300)), (snap) => {
+    const first = !loaded, known = new Set(mails.map((m) => m.id));
+    mails = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const added = loaded ? mails.filter((m) => !known.has(m.id) && m.folder === "inbox" && !m.read) : [];
+    loaded = true;
+    if (added.length) {
+      added.forEach((m) => fresh.add(m.id));
+      setTimeout(() => added.forEach((m) => fresh.delete(m.id)), 2000);
+      toast(`নতুন মেইল: ${who(added[0].from)}`);
+      chime();
+    }
+    if (first) shown = "";
+    // keep an open mail from reloading on every update
+    if (!openId || first) render(); else nav();
+  }, (e) => toast(e.message));
+});
+$("#login").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button");
+  btn.disabled = true; btn.classList.add("busy");
+  try { await signInWithEmailAndPassword(auth, $("#email").value, $("#pass").value); }
+  catch { toast("Login failed"); }
+  btn.disabled = false; btn.classList.remove("busy");
+};
+$("#logout").onclick = () => signOut(auth);
+
+$("#refresh").onclick = async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true; btn.classList.add("spin");
+  try {
+    const { added } = await api("/sync", {});
+    toast(added ? `${added}টি নতুন মেইল` : "নতুন মেইল নেই");
+  } catch (err) { toast(err.message); }
+  btn.disabled = false; btn.classList.remove("spin");
+};
+let syncing = false;
+async function autoSync() {
+  if (syncing || document.hidden || !auth.currentUser) return;
+  syncing = true;
+  try { await api("/sync", {}); } catch (err) { console.warn(err.message); }
+  syncing = false;
+}
+// new mail arrives live through onSnapshot; this is only a backup
+setInterval(autoSync, 5 * 60 * 1000);
+
+/* ---------- screens ---------- */
+function nav() {
+  const el = $("#nav");
+  if (!el.children.length) {
+    el.innerHTML = `<i id="pill"></i><button class="primary" data-compose>${icon("compose")}Compose</button>` +
+      Object.entries(FOLDERS).map(([k, v]) =>
+        `<button data-folder="${k}">${icon(k === "starred" ? "star" : k)}${v}<span class="count"></span></button>`).join("");
+  }
+  const unread = mails.filter((m) => m.folder === "inbox" && !m.read).length;
+  el.querySelectorAll("[data-folder]").forEach((b) => {
+    b.classList.toggle("on", b.dataset.folder === folder);
+    b.querySelector(".count").textContent = b.dataset.folder === "inbox" && unread ? unread : "";
+  });
+  const on = el.querySelector(".on"), pill = $("#pill");
+  pill.style.height = on.offsetHeight + "px";
+  pill.style.transform = `translateY(${on.offsetTop}px)`;
+  document.title = `${FOLDERS[folder]}${unread ? ` (${unread})` : ""} - CSM Mail`;
+}
+// animate only when the screen changes, not on every data update
+function enter(key) {
+  const el = $("#main");
+  if (shown !== key) {
+    el.classList.remove("enter");
+    void el.offsetWidth;
+    el.classList.add("enter");
+    el.scrollTop = 0;
+    clearTimeout(enter.t);
+    enter.t = setTimeout(() => el.classList.remove("enter"), 900);
+  }
+  shown = key;
+}
+const hue = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const day = (m) => {
+  const d = m.date?.toDate() || new Date(), n = new Date();
+  if (d.toDateString() === n.toDateString()) return "Today";
+  n.setDate(n.getDate() - 1);
+  return d.toDateString() === n.toDateString() ? "Yesterday" : "Earlier";
+};
+
+function render() {
+  nav();
+  const m = mails.find((x) => x.id === openId);
+  $("#app").classList.toggle("reading", !!m);
+  if (m) return view(m);
+  if (!loaded) {
+    $("#main").innerHTML = `<div class="skel"><i></i><b></b></div>`.repeat(7);
+    return;
+  }
+  openId = null;
+  const q = $("#search").value.toLowerCase();
+  const rows = mails.filter((m) =>
+    (folder === "starred" ? m.starred && m.folder !== "trash" : m.folder === folder) &&
+    `${m.from} ${m.to} ${m.subject} ${m.text} ${m.html}`.toLowerCase().includes(q));
+  enter(folder + "|list");
+  let group = "";
+  $("#main").innerHTML = rows.map((m, i) => {
+    const name = m.folder === "inbox" ? who(m.from) : "To: " + (m.to || []).join(", ");
+    const label = day(m) !== group ? `<div class="title">${(group = day(m))}</div>` : "";
+    return label + `<div class="row ${m.read ? "" : "unread"} ${fresh.has(m.id) ? "fresh" : ""}" style="--i:${Math.min(i, 12)}" data-id="${esc(m.id)}">
+      <i class="avatar" style="--h:${hue(name)}">${esc(name.replace(/^To: /, "").charAt(0).toUpperCase())}</i>
+      <span class="who">${esc(name)}</span>
+      <div class="text"><span class="subj">${esc(m.subject)}</span><span class="dash"> - </span><span class="snip">${esc(snippet(m))}</span></div>
+      <time>${esc(short(m))}</time>
+      <button class="star ${m.starred ? "on" : ""}" data-star aria-label="Star">${icon("star")}</button>
+    </div>`;
+  }).join("") || `<div class="empty">${icon("inbox")}<p>কোনো মেইল নেই</p></div>`;
+}
+
+function view(m) {
+  enter(folder + "|" + m.id);
+  if (!m.read) patch(m.id, { read: true });
+  const btn = (act, ic, label) => `<button class="icon" data-act="${act}" title="${label}">${icon(ic)}<span>${label}</span></button>`;
+  $("#main").innerHTML = `<div class="view">
+    <div class="bar tools">
+      ${btn("back", "back", "Back")}
+      ${btn("unread", "unread", "Mark unread")}
+      ${m.folder === "trash" ? btn("restore", "restore", "Restore") : ""}
+      ${btn("delete", "trash", m.folder === "trash" ? "Delete forever" : "Delete")}
+    </div>
+    <h2>${esc(m.subject)}</h2>
+    <div class="meta">
+      <i class="avatar" style="--h:${hue(who(m.from))}">${esc(who(m.from).charAt(0).toUpperCase())}</i>
+      <div><b>${esc(who(m.from))}</b>${esc(addr(m.from))}<br>To: ${esc((m.to || []).join(", "))}<br>${esc(when(m))}</div>
+    </div>
+    <iframe sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+    <div class="bar">${(m.attachments || []).map((a) =>
+      `<button ${a.id ? `data-att="${esc(a.id)}"` : "disabled"}>${icon("clip")}${esc(a.filename)}</button>`).join("")}</div>
+    <div class="bar replybar">
+      <button data-act="reply">${icon("reply")}Reply</button>
+      <button data-act="all">${icon("all")}Reply all</button>
+      <button data-act="forward">${icon("forward")}Forward</button>
+    </div>
+  </div>`;
+  $("#main iframe").srcdoc = `<base target="_blank">` +
+    (m.html || `<pre style="white-space:pre-wrap;font:15px/1.6 system-ui,sans-serif">${esc(m.text)}</pre>`);
+}
+
+/* ---------- compose ---------- */
+let picked = [], dirty = false, job = null;
+function files() {
+  $("#files").innerHTML = picked.map((f, i) =>
+    `<span class="chip">${icon("clip")}<b>${esc(f.name)}</b><small>${size(f.size)}</small><button type="button" class="icon" data-remove="${i}" aria-label="Remove">${icon("close")}</button></span>`).join("");
+}
+$("#file").onchange = (e) => {
+  const all = [...picked, ...e.target.files];
+  e.target.value = "";
+  if (all.reduce((s, x) => s + x.size, 0) > 10e6) return toast("Attachment সর্বোচ্চ 10MB");
+  picked = all; dirty = true; files();
+};
+$("#files").onclick = (e) => {
+  const b = e.target.closest("[data-remove]");
+  if (b) { picked.splice(+b.dataset.remove, 1); files(); }
+};
+$("#form").oninput = () => (dirty = true);
+
+function openOverlay(hash, o) {
+  go(hash, { o }, history.state?.o === "menu");
+}
+function compose(v = {}) {
+  if (job) { toast("আগের মেইল পাঠানো হচ্ছে"); return openOverlay("#compose", "dlg"); }
+  const f = $("#form");
+  f.reset();
+  f.from.value = v.from || settings.user;
+  f.sender.value = v.sender ?? settings.sender;
+  if (!v.draftId && settings.signature) v.body = `\n\n${settings.signature}${v.body || ""}`;
+  for (const k of ["to", "cc", "bcc", "subject", "body"]) f[k].value = v[k] || "";
+  replyId = v.replyId || ""; draftId = v.draftId || null;
+  picked = []; dirty = false; files(); progress();
+  openOverlay("#compose", "dlg");
+}
+function answer(m, type) {
+  const sent = m.folder === "sent";
+  const mine = (a) => addr(a).toLowerCase().endsWith("@uno.pro.bd");
+  const from = (sent ? [m.from] : [...m.to, ...(m.cc || [])]).find(mine);
+  const v = {
+    from: from ? addr(from).split("@")[0] : "",
+    body: `\n\n----- ${when(m)}, ${m.from} -----\n${plain(m)}`,
+    subject: (type === "forward" ? "Fwd: " : "Re: ") + m.subject.replace(/^(re|fwd):\s*/i, ""),
+  };
+  if (type !== "forward") {
+    v.to = sent ? m.to.join(", ") : m.from;
+    v.replyId = m.messageId;
+    if (type === "all") v.cc = [...(sent ? [] : m.to), ...(m.cc || [])].filter((a) => !mine(a)).join(", ");
+  }
+  compose(v);
+}
+
+async function saveDraft() {
+  const f = $("#form");
+  const ref = draftId ? doc(db, MAILS, draftId) : doc(collection(db, MAILS));
+  draftId = ref.id; dirty = false;
+  await setDoc(ref, {
+    folder: "draft", sender: f.sender.value, from: f.from.value, to: list(f.to.value), cc: list(f.cc.value), bcc: list(f.bcc.value),
+    subject: f.subject.value, text: f.body.value, html: "", messageId: replyId,
+    attachments: [], date: new Date(), read: true, starred: false,
+  });
+}
+function closed() {
+  if (job) { if (job.cancel) job.cancel(); return; }
+  if (dirty && settings.autosave !== "off" && auth.currentUser) {
+    saveDraft().then(() => toast("Draft saved")).catch((e) => toast(e.message));
+  }
+}
+$("#draft").onclick = async (e) => {
+  const btn = e.currentTarget;
+  btn.disabled = true; btn.classList.add("busy");
+  try { await saveDraft(); back(); toast("Draft saved"); }
+  catch (err) { toast(err.message); }
+  btn.disabled = false; btn.classList.remove("busy");
+};
+
+// state: undefined (hidden) | { text, percent?, done?, cancel? }
+function progress(state) {
+  const el = $("#sending");
+  el.hidden = !state;
+  if (!state) return;
+  el.dataset.state = state.done ? "done" : state.percent == null ? "wait" : "load";
+  $("#sendText").textContent = state.text;
+  $("#sendBar").style.width = state.done ? "100%" : `${state.percent || 0}%`;
+  $("#undo").hidden = !state.cancel;
+}
+const read = (file, onprogress) => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onprogress = (e) => onprogress(e.loaded);
+  r.onload = () => ok({ filename: file.name, content: r.result.split(",")[1] });
+  r.onerror = () => no(new Error("File পড়া যায়নি"));
+  r.readAsDataURL(file);
+});
+// XHR because fetch cannot report upload progress
+async function upload(body, onprogress) {
+  const token = await auth.currentUser.getIdToken();
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", API + "/send");
+    x.setRequestHeader("Authorization", `Bearer ${token}`);
+    x.setRequestHeader("Content-Type", "application/json");
+    x.upload.onprogress = (e) => e.lengthComputable && onprogress(Math.round((e.loaded / e.total) * 100));
+    x.onload = () => {
+      let data = {};
+      try { data = JSON.parse(x.responseText); } catch {}
+      x.status < 300 ? ok(data) : no(new Error(data.error || `Error ${x.status}`));
+    };
+    x.onerror = () => no(new Error("Network error. Sent ফোল্ডার দেখে আবার চেষ্টা করুন"));
+    x.send(JSON.stringify(body));
+  });
+}
+// resolves false if the user cancels within the undo window
+function countdown(seconds) {
+  if (!seconds) return Promise.resolve(true);
+  return new Promise((ok) => {
+    let left = seconds, timer;
+    const end = (go) => { clearInterval(timer); job.cancel = null; ok(go); };
+    job.cancel = () => end(false);
+    const tick = () => progress({ text: `${left} সেকেন্ডে যাবে`, percent: ((seconds - left) / seconds) * 100, cancel: true });
+    tick();
+    timer = setInterval(() => (--left ? tick() : end(true)), 1000);
+  });
+}
+$("#undo").onclick = () => job?.cancel?.();
+
+$("#form").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (job) return;
+  if (!list(f.to.value).length) return toast("To দিন");
+  job = {};
+  const mail = {
+    name: f.sender.value, from: f.from.value, to: list(f.to.value), cc: list(f.cc.value), bcc: list(f.bcc.value),
+    subject: f.subject.value, inReplyTo: replyId,
+    html: `<div style="white-space:pre-wrap">${esc(f.body.value)}</div>`,
+  };
+  const attach = [...picked], oldDraft = () => draftId;
+  try {
+    if (!(await countdown(+settings.undo))) {
+      job = null; progress();
+      return toast("পাঠানো বাতিল হয়েছে");
+    }
+    const total = attach.reduce((s, x) => s + x.size, 0) || 1;
+    mail.attachments = [];
+    let doneBytes = 0;
+    for (const file of attach) {
+      mail.attachments.push(await read(file, (n) =>
+        progress({ text: `File প্রস্তুত হচ্ছে: ${file.name}`, percent: Math.round(((doneBytes + n) / total) * 100) })));
+      doneBytes += file.size;
+    }
+    progress({ text: "Upload 0%", percent: 0 });
+    const r = await upload(mail, (p) =>
+      progress(p < 100 ? { text: `${attach.length ? "File upload" : "Upload"} ${p}%`, percent: p } : { text: "পাঠানো হচ্ছে" }));
+    dirty = false;
+    progress({ text: r.saved ? "পাঠানো হয়েছে" : "পাঠানো হয়েছে, history save হয়নি", done: true });
+    if (oldDraft()) deleteDoc(doc(db, MAILS, oldDraft())).catch((e) => toast(e.message));
+    await sleep(1300);
+    job = null;
+    if ($("#dlg").open) back(); else toast("পাঠানো হয়েছে");
+  } catch (err) {
+    job = null; progress();
+    toast(err.message);
+  }
+};
+
+async function api(path, body) {
+  const r = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${await auth.currentUser.getIdToken()}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+/* ---------- events ---------- */
+$("#nav").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if ("compose" in b.dataset) return compose();
+  const hash = "#" + b.dataset.folder, inMenu = history.state?.o === "menu";
+  if (location.hash === hash) return inMenu ? back() : undefined;
+  go(hash, {}, inMenu);
+};
+$("#search").oninput = () => {
+  if (openId) go("#" + folder, {}, true);
+  shown = folder + "|list";
+  render();
+};
+$("#main").onclick = async (e) => {
+  const row = e.target.closest(".row");
+  if (row) {
+    const m = mails.find((x) => x.id === row.dataset.id);
+    if (!m) return;
+    if (e.target.closest("[data-star]")) return patch(m.id, { starred: !m.starred });
+    if (m.folder === "draft") {
+      return compose({ sender: m.sender, from: m.from, to: m.to.join(", "), cc: m.cc.join(", "), bcc: m.bcc.join(", "),
+        subject: m.subject, body: m.text, replyId: m.messageId, draftId: m.id });
+    }
+    return go(`#${folder}/${encodeURIComponent(m.id)}`);
+  }
+  const m = mails.find((x) => x.id === openId), b = e.target.closest("button");
+  if (!m || !b) return;
+  if (b.dataset.att) {
+    b.disabled = true; b.classList.add("busy");
+    try {
+      const r = await api(`/attachment?email=${encodeURIComponent(m.id)}&id=${encodeURIComponent(b.dataset.att)}`);
+      location.href = r.url;
+    } catch (err) { toast(err.message); }
+    b.disabled = false; b.classList.remove("busy");
+    return;
+  }
+  const act = b.dataset.act;
+  if (["reply", "all", "forward"].includes(act)) return answer(m, act);
+  if (act === "back") return back();
+  if (act === "delete" && m.folder === "trash" && !confirm("স্থায়ীভাবে মুছবেন?")) return;
+  if (act === "delete" && m.folder !== "trash" && settings.confirmDelete === "on" && !confirm("Trash এ পাঠাবেন?")) return;
+  $("#main .view").classList.add("leaving");
+  await sleep(220);
+  back();
+  if (act === "unread") patch(m.id, { read: false });
+  if (act === "restore") patch(m.id, { folder: m.prevFolder || "inbox" });
+  if (act === "delete") {
+    if (m.folder !== "trash") patch(m.id, { folder: "trash", prevFolder: m.folder });
+    else deleteDoc(doc(db, MAILS, m.id)).catch((err) => toast(err.message));
+  }
+};
+
+$("#menu").onclick = () => go(location.hash, { o: "menu" });
+$("#shade").onclick = back;
+$("#close").onclick = back;
+$("#setClose").onclick = back;
+$("#fab").onclick = () => compose();
+$("#gear").onclick = () => {
+  for (const k in settings) if ($("#setForm")[k]) $("#setForm")[k].value = settings[k];
+  openOverlay("#settings", "set");
+};
+$("#setForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector(".primary");
+  const data = Object.fromEntries(new FormData(e.target));
+  data.user = data.user.trim().toLowerCase() || "hello";
+  btn.disabled = true; btn.classList.add("busy");
+  try {
+    await setDoc(doc(db, SETTINGS, "main"), data);
+    Object.assign(settings, data); look(); back(); toast("Saved");
+  } catch (err) { toast(err.message); }
+  btn.disabled = false; btn.classList.remove("busy");
+};
+$("#emptyTrash").onclick = async () => {
+  const old = mails.filter((m) => m.folder === "trash");
+  if (!old.length) return toast("Trash খালি আছে");
+  if (!confirm(`${old.length}টি মেইল স্থায়ীভাবে মুছবেন?`)) return;
+  try { await Promise.all(old.map((m) => deleteDoc(doc(db, MAILS, m.id)))); toast("Trash খালি হয়েছে"); }
+  catch (err) { toast(err.message); }
+};
+$("#export").onclick = () => {
+  const data = mails.map((m) => ({ ...m, date: m.date?.toDate().toISOString() }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "csm-mail-backup.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`${data.length}টি মেইল export হয়েছে`);
+};
+$("#reset").onclick = async () => {
+  try { await sendPasswordResetEmail(auth, auth.currentUser.email); toast("Password reset link আপনার email এ গেছে"); }
+  catch (err) { toast(err.message); }
+};
+</script>
 </body>
 </html>
